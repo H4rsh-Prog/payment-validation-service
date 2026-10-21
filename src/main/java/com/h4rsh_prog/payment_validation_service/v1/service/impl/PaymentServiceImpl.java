@@ -16,9 +16,9 @@ public class PaymentServiceImpl implements PaymentService {
     
     @Override
     public PaymentResponse createPayment(PaymentRequest request) {
-        log.info("Payment creation requested: req={}",
-                request);
-        String paymentId = UUID.randomUUID().toString();
-        return new PaymentResponse(paymentId, request.amount(), request.currency());
+        log.info("Payment creation requested");
+        String txnRef = UUID.randomUUID().toString();
+        log.info("Payment transaction generated");
+        return new PaymentResponse(txnRef, request);
     }
 }
