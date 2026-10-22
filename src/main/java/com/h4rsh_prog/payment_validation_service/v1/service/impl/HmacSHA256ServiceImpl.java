@@ -9,25 +9,46 @@ import java.util.Objects;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.HmacSHA256Service;
 
 @Service
+
 public class HmacSHA256ServiceImpl implements HmacSHA256Service {
     private static final String HMAC_SHA256 = "HmacSHA256";
+    private final String secretKey;
+
+    public HmacSHA256ServiceImpl(@Value("${security.hmac.secret-key}") String secretKey) {
+        this.secretKey = Objects.requireNonNull(secretKey, "secretKey must not be null");
+    }
 
     @Override
-    public String generateSignature(String payload, String secret) {
+    public String generateSignature(String payload) {
         Objects.requireNonNull(payload, "payload must not be null");
-        Objects.requireNonNull(secret, "secret must not be null");
 
         try {
             Mac mac = Mac.getInstance(HMAC_SHA256);
-            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), HMAC_SHA256));
+            mac.init(new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), HMAC_SHA256));
             return HexFormat.of().formatHex(mac.doFinal(payload.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException | InvalidKeyException exception) {
             throw new IllegalStateException("Unable to generate HMAC-SHA256 signature", exception);
         }
     }
+
+    @Override
+    public void verifySignature(String payload, String incomingSignature) {
+        String expectedSignature = this.generateSignature(payload);
+        boolean isValid = expectedSignature.equals(incomingSignature);
+        
+        if(!isValid) {
+            throw new RuntimeException(String.format(
+                "Invalid Signature, Incoming Signature from Invoker did not match Expecting Signature: \nincoming{}\nexpected{}",
+                incomingSignature,
+                expectedSignature
+            ));
+        }
+    }
+    
 }
