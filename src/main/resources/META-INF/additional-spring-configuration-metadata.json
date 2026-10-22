@@ -1,0 +1,5 @@
+{"properties": [{
+  "name": "security.hmac.secret-key",
+  "type": "java.lang.String",
+  "description": "the secret key that will be used for hmac signature generation"
+}]}

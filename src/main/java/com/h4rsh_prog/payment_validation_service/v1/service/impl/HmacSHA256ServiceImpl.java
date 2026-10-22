@@ -12,15 +12,14 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.h4rsh_prog.payment_validation_service.constant.Constant;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.HmacSHA256Service;
 
 @Service
-
 public class HmacSHA256ServiceImpl implements HmacSHA256Service {
-    private static final String HMAC_SHA256 = "HmacSHA256";
     private final String secretKey;
 
-    public HmacSHA256ServiceImpl(@Value("${security.hmac.secret-key}") String secretKey) {
+    public HmacSHA256ServiceImpl(@Value(Constant.HMAC_PROPERTY) String secretKey) {
         this.secretKey = Objects.requireNonNull(secretKey, "secretKey must not be null");
     }
 
@@ -29,8 +28,9 @@ public class HmacSHA256ServiceImpl implements HmacSHA256Service {
         Objects.requireNonNull(payload, "payload must not be null");
 
         try {
-            Mac mac = Mac.getInstance(HMAC_SHA256);
-            mac.init(new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), HMAC_SHA256));
+            String algorithm = Constant.HMAC_SHA256_ALGO;
+            Mac mac = Mac.getInstance(algorithm);
+            mac.init(new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), algorithm));
             return HexFormat.of().formatHex(mac.doFinal(payload.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException | InvalidKeyException exception) {
             throw new IllegalStateException("Unable to generate HMAC-SHA256 signature", exception);
@@ -44,7 +44,7 @@ public class HmacSHA256ServiceImpl implements HmacSHA256Service {
         
         if(!isValid) {
             throw new RuntimeException(String.format(
-                "Invalid Signature, Incoming Signature from Invoker did not match Expecting Signature: \nincoming{}\nexpected{}",
+                "Invalid Signature, Incoming Signature from Invoker did not match Expecting Signature: \nincoming={}\nexpected={}",
                 incomingSignature,
                 expectedSignature
             ));
