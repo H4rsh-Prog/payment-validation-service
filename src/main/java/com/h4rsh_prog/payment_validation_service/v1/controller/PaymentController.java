@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.h4rsh_prog.payment_validation_service.constant.Constant;
+import com.h4rsh_prog.payment_validation_service.util.JsonUtil;
 import com.h4rsh_prog.payment_validation_service.v1.dto.PaymentRequest;
 import com.h4rsh_prog.payment_validation_service.v1.dto.PaymentResponse;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.HmacSHA256Service;
@@ -23,15 +24,18 @@ public class PaymentController {
     private final PaymentService paymentService;
     private final JsonMapper jsonMapper;
     private final HmacSHA256Service hmacSHA256Service;
+    private final JsonUtil jsonUtil;
 
     public PaymentController(
         PaymentService paymentService,
         JsonMapper jsonMapper,
-        HmacSHA256Service hmacSHA256Service
+        HmacSHA256Service hmacSHA256Service,
+        JsonUtil jsonUtil
     ) {
         this.paymentService = paymentService;
         this.jsonMapper = jsonMapper;
         this.hmacSHA256Service = hmacSHA256Service;
+        this.jsonUtil = jsonUtil;
     }
 
     @PostMapping
@@ -43,7 +47,8 @@ public class PaymentController {
             jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(request));
         
         //NOT ADDING VERIFICATION LOGIC TO PAYMENT SERVICE BECAUSE IT IS PLANNED TO BE IMPLEMENTED AS A FILTER
-        hmacSHA256Service.verifySignature(hmacSignature, hmacSignature);
+
+        hmacSHA256Service.verifySignature(jsonUtil.toCanonicalJson(jsonUtil.toJsonString(request)), hmacSignature);
         PaymentResponse response = paymentService.createPayment(request);
         
         log.info("Payment creation service call completed: res=\n{}",

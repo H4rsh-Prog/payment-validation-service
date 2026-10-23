@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.HmacSHA256Service;
+
 public class HmacSHA256ServiceTests {
-    private final HmacSHA256ServiceImpl hmacSHA256Service = new HmacSHA256ServiceImpl("key");
+    private final HmacSHA256Service hmacSHA256Service = new HmacSHA256ServiceImpl("key");
 
     @Test
     void generatesExpectedHmacSha256Signature() {
