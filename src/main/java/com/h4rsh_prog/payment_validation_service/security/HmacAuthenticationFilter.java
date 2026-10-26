@@ -1,10 +1,9 @@
-package com.h4rsh_prog.payment_validation_service.filter;
+package com.h4rsh_prog.payment_validation_service.security;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
+import java.util.Collections;
 
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -66,8 +65,7 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
         SecurityContext context = SecurityContextHolder.createEmptyContext();
-        Authentication auth = UsernamePasswordAuthenticationToken.authenticated(
-                "hmac-client", null, List.of());
+        Authentication auth = new HmacAuthenticationToken(Constant.MERCHANT_SYSTEM_NAMESAKE, incomingSignature, Collections.emptyList());
         context.setAuthentication(auth);
         SecurityContextHolder.setContext(context);
         filterChain.doFilter(request, response);

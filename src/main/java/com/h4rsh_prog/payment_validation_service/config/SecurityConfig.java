@@ -7,7 +7,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 
-import com.h4rsh_prog.payment_validation_service.filter.HmacAuthenticationFilter;
+import com.h4rsh_prog.payment_validation_service.security.HmacAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
