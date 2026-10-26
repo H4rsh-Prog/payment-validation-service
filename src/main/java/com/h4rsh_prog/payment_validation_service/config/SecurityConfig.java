@@ -8,14 +8,17 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 
 import com.h4rsh_prog.payment_validation_service.security.HmacAuthenticationFilter;
+import com.h4rsh_prog.payment_validation_service.util.JsonUtil;
+import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.HmacSHA256Service;
 
 @Configuration
 public class SecurityConfig {
+    private final JsonUtil jsonUtil;
+    private final HmacSHA256Service hmacSHA256Service;
 
-    private final HmacAuthenticationFilter hmacAuthenticationFilter;
-
-    SecurityConfig(HmacAuthenticationFilter hmacAuthenticationFilter) {
-        this.hmacAuthenticationFilter = hmacAuthenticationFilter;
+    SecurityConfig(HmacSHA256Service hmacSHA256Service, JsonUtil jsonUtil) {
+        this.hmacSHA256Service = hmacSHA256Service;
+        this.jsonUtil = jsonUtil;
     }
 
     @Bean
@@ -33,7 +36,7 @@ public class SecurityConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .addFilterAfter(
-                this.hmacAuthenticationFilter,
+                new HmacAuthenticationFilter(this.hmacSHA256Service, this.jsonUtil),
                 LogoutFilter.class
             );
 
