@@ -8,23 +8,20 @@ import org.springframework.security.core.GrantedAuthority;
 
 public class HmacAuthenticationToken extends AbstractAuthenticationToken{
     private final String principal;
-    private final String signature;
-
-    public HmacAuthenticationToken(String principal, String signature, Collection<? extends GrantedAuthority> authorities) {
+    public HmacAuthenticationToken(String principal, Collection<? extends GrantedAuthority> authorities) {
         super(authorities);
         this.principal = principal;
-        this.signature = signature;
         setAuthenticated(true);
-    }
-
-    @Override
-    public @Nullable Object getCredentials() {
-        return this.signature;
     }
 
     @Override
     public @Nullable Object getPrincipal() {
         return this.principal;
+    }
+
+    @Override
+    public @Nullable Object getCredentials() {
+        throw new UnsupportedOperationException("HmacAuthenticationToken Does not support Credentials");
     }
 
 }
