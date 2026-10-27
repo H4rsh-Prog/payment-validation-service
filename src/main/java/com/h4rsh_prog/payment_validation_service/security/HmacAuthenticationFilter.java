@@ -31,6 +31,12 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+        log.info("SKIPPING HMAC-AUTH-FILTER? : {}",!("/v1/payments".equals(request.getServletPath()) && "POST".equals(request.getMethod())));
+        return !("/v1/payments".equals(request.getServletPath()) && "POST".equals(request.getMethod()));
+    }
+
+    @Override
     protected void doFilterInternal(
             HttpServletRequest request,
             HttpServletResponse response,
