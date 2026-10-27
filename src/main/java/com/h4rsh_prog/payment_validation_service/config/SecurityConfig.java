@@ -8,6 +8,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 
 import com.h4rsh_prog.payment_validation_service.security.HmacAuthenticationFilter;
+import com.h4rsh_prog.payment_validation_service.security.HmacValidationFilter;
 import com.h4rsh_prog.payment_validation_service.security.HttpServletRequestCacheFilter;
 import com.h4rsh_prog.payment_validation_service.util.JsonUtil;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.HmacSHA256Service;
@@ -36,7 +37,7 @@ public class SecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterAfter(new HttpServletRequestCacheFilter(), LogoutFilter.class)
                 .addFilterAfter(
-                        new HmacAuthenticationFilter(this.hmacSHA256Service, this.jsonUtil),
+                        new HmacValidationFilter(jsonUtil, new HmacAuthenticationFilter(this.hmacSHA256Service, this.jsonUtil)),
                         HttpServletRequestCacheFilter.class);
 
         return http.build();
