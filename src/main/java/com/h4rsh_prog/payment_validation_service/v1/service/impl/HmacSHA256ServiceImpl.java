@@ -4,7 +4,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
-import java.util.Objects;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -13,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.h4rsh_prog.payment_validation_service.constant.Constant;
+import com.h4rsh_prog.payment_validation_service.util.ValidationUtil;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.HmacSHA256Service;
 
 @Service
@@ -20,17 +20,17 @@ public class HmacSHA256ServiceImpl implements HmacSHA256Service {
     private final String secretKey;
 
     public HmacSHA256ServiceImpl(@Value(Constant.HMAC_PROPERTY) String secretKey) {
-        this.secretKey = Objects.requireNonNull(secretKey, "secretKey must not be null");
+        ValidationUtil.validate(secretKey);
+        this.secretKey = secretKey;
     }
 
     @Override
     public String generateSignature(String payload) {
-        Objects.requireNonNull(payload, "payload must not be null");
+        ValidationUtil.validate(payload);
 
         try {
-            String algorithm = Constant.HMAC_SHA256_ALGO;
-            Mac mac = Mac.getInstance(algorithm);
-            mac.init(new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), algorithm));
+            Mac mac = Mac.getInstance(Constant.HMAC_SHA256_ALGO);
+            mac.init(new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), Constant.HMAC_SHA256_ALGO));
             return HexFormat.of().formatHex(mac.doFinal(payload.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException | InvalidKeyException exception) {
             throw new IllegalStateException("Unable to generate HMAC-SHA256 signature", exception);
@@ -41,14 +41,13 @@ public class HmacSHA256ServiceImpl implements HmacSHA256Service {
     public void verifySignature(String payload, String incomingSignature) {
         String expectedSignature = this.generateSignature(payload);
         boolean isValid = expectedSignature.equals(incomingSignature);
-        
-        if(!isValid) {
+
+        if (!isValid) {
             throw new RuntimeException(String.format(
-                "Invalid Signature, Incoming Signature from Invoker did not match Expecting Signature: \nincoming={}\nexpected={}",
-                incomingSignature,
-                expectedSignature
-            ));
+                    "Invalid Signature, Incoming Signature from Invoker did not match Expecting Signature: \nincoming={}\nexpected={}",
+                    incomingSignature,
+                    expectedSignature));
         }
     }
-    
+
 }

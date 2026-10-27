@@ -1,0 +1,27 @@
+package com.h4rsh_prog.payment_validation_service.security;
+
+import java.util.Collection;
+
+import org.jspecify.annotations.Nullable;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
+
+public class HmacAuthenticationToken extends AbstractAuthenticationToken{
+    private final String principal;
+    public HmacAuthenticationToken(String principal, Collection<? extends GrantedAuthority> authorities) {
+        super(authorities);
+        this.principal = principal;
+        setAuthenticated(true);
+    }
+
+    @Override
+    public @Nullable Object getPrincipal() {
+        return this.principal;
+    }
+
+    @Override
+    public @Nullable Object getCredentials() {
+        throw new UnsupportedOperationException("HmacAuthenticationToken Does not support Credentials");
+    }
+
+}
