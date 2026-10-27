@@ -16,11 +16,14 @@ public class JsonUtil {
     private final JsonMapper jsonMapper;
 
     public JsonUtil(JsonMapper jsonMapper) {
-        this.jsonMapper = Objects.requireNonNull(jsonMapper, "jsonMapper must not be null");
+        this.jsonMapper = jsonMapper;
     }
 
     public String toCanonicalJson(String jsonBody) {
-        Objects.requireNonNull(jsonBody, "jsonBody must not be null");
+        if (jsonBody == null || jsonBody.isBlank()) {
+            Objects.requireNonNull(jsonBody, "jsonBody must not be null");
+            throw new RuntimeException("jsonBody must not be blank.");
+        }
 
         try {
             JsonNode jsonNode = jsonMapper.readTree(jsonBody);

@@ -11,6 +11,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.h4rsh_prog.payment_validation_service.constant.Constant;
 import com.h4rsh_prog.payment_validation_service.util.JsonUtil;
+import com.h4rsh_prog.payment_validation_service.util.ValidationUtil;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.HmacSHA256Service;
 
 import jakarta.servlet.FilterChain;
@@ -22,7 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class HmacAuthenticationFilter extends OncePerRequestFilter {
     private final HmacSHA256Service hmacSHA256Service;
-    private final JsonUtil jsonUtil;
+    private final JsonUtil jsonUtil;    
 
     public HmacAuthenticationFilter(HmacSHA256Service hmacSHA256Service, JsonUtil jsonUtil) {
         this.hmacSHA256Service = hmacSHA256Service;
@@ -36,22 +37,29 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain) throws ServletException, IOException {
         log.info("REQUEST ENTERED HMAC-AUTHENTICATION-FILTER");
         log.info("EXTRACTED HEADER FROM REQUEST");
+
         String incomingSignature = request.getHeader(Constant.HMAC_HEADER);
-        if (incomingSignature == null || incomingSignature.isBlank()) {
+        try {
+            ValidationUtil.validate(incomingSignature);
+        } catch (Exception e) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Missing HMAC signature");
             return;
         }
+
         String payload = new String(request.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         log.info("EXTRACTED PAYLOAD FROM REQUEST");
-        if (!payload.isBlank() && request.getContentType() != null
-                && request.getContentType().toLowerCase().contains("json")) {
-            try {
-                payload = jsonUtil.toCanonicalJson(payload);
-                log.info("PAYLOAD CONVERTED TO CANONICAL FORMAT");
-            } catch (IllegalArgumentException exception) {
+
+        try {
+            ValidationUtil.validate(payload);
+            payload = jsonUtil.toCanonicalJson(payload);
+            log.info("PAYLOAD CONVERTED TO CANONICAL FORMAT");
+        } catch (Exception e) {
+            if (e instanceof IllegalArgumentException) {
                 response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Request body must contain valid JSON");
                 return;
             }
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Request body is Empty");
+            return;
         }
 
         try {
@@ -62,10 +70,15 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid HMAC signature");
             return;
         }
+
+        setAuthenticatedContext();
+        filterChain.doFilter(request, response);
+    }
+
+    public void setAuthenticatedContext() {
         SecurityContext context = SecurityContextHolder.createEmptyContext();
-        Authentication auth = new HmacAuthenticationToken(Constant.MERCHANT_SYSTEM_NAMESAKE, incomingSignature, Collections.emptyList());
+        Authentication auth = new HmacAuthenticationToken(Constant.MERCHANT_SYSTEM_NAMESAKE, Collections.emptyList());
         context.setAuthentication(auth);
         SecurityContextHolder.setContext(context);
-        filterChain.doFilter(request, response);
     }
 }
