@@ -1,0 +1,51 @@
+package com.h4rsh_prog.payment_validation_service.constant;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.TestValidator1;
+import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.TestValidator2;
+import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.Validator;
+
+public enum ValidatorEnum {
+    TEST1("test1", TestValidator1.class),
+    TEST2("test2", TestValidator2.class);
+
+    private final String rule;
+    private final Class<? extends Validator> validatorClass;
+
+    private ValidatorEnum(String rule, Class<? extends Validator> validatorClass) {
+        this.rule = rule;
+        this.validatorClass = validatorClass;
+    }
+
+    public static List<Class<? extends Validator>> getValidatorList(String[] rules) {
+        List<String> invalidRules = new ArrayList<>();
+        List<Class<? extends Validator>> validatorClasses = new ArrayList<>();
+
+        for (String rule : rules) {
+            ValidatorEnum matched = Arrays.stream(ValidatorEnum.values())
+                .filter(validator -> validator.rule.equals(rule))
+                .findFirst()
+                .orElse(null);
+            if (matched != null) {
+                validatorClasses.add(matched.validatorClass);
+            } else {
+                invalidRules.add(rule);
+            }
+        }
+
+        if (!invalidRules.isEmpty()) {
+            throw new IllegalArgumentException(String.format("Undefined Validator Rule(s) : %s", invalidRules));
+        }
+
+        return validatorClasses;
+    }
+    public static Class<? extends Validator> getValidator(String rule) {
+        for(ValidatorEnum validator : ValidatorEnum.values()) {
+            if(validator.rule.equals(rule)) return  validator.validatorClass;
+        }
+        throw new IllegalArgumentException("Undefined Validator Rule: " + rule);
+    }
+}

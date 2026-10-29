@@ -30,42 +30,27 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
         this.jsonUtil = jsonUtil;
     }
 
+    // @Override
+    // protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+    //     log.info("SKIPPING HMAC-AUTH-FILTER? : {}",!("/v1/payments".equals(request.getServletPath()) && "POST".equals(request.getMethod())));
+    //     return !("/v1/payments".equals(request.getServletPath()) && "POST".equals(request.getMethod()));
+    // }
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
-        log.info("REQUEST ENTERED HMAC-AUTHENTICATION-FILTER");
-        log.info("EXTRACTED HEADER FROM REQUEST");
 
         String incomingSignature = request.getHeader(Constant.HMAC_HEADER);
-        try {
-            ValidationUtil.validate(incomingSignature);
-        } catch (Exception e) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Missing HMAC signature");
-            return;
-        }
-
+        
         String payload = new String(request.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        log.info("EXTRACTED PAYLOAD FROM REQUEST");
+        ValidationUtil.validate(payload);
+        payload = jsonUtil.toCanonicalJson(payload);
 
         try {
-            ValidationUtil.validate(payload);
-            payload = jsonUtil.toCanonicalJson(payload);
-            log.info("PAYLOAD CONVERTED TO CANONICAL FORMAT");
-        } catch (Exception e) {
-            if (e instanceof IllegalArgumentException) {
-                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Request body must contain valid JSON");
-                return;
-            }
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Request body is Empty");
-            return;
-        }
-
-        try {
-            log.info("CHECKING SIGNATURE VALIDITY");
             hmacSHA256Service.verifySignature(payload, incomingSignature);
-            log.info("SIGNATURE VERIFIED");
+            log.info("HMAC SIGNATURE VERIFIED");
         } catch (RuntimeException exception) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid HMAC signature");
             return;
