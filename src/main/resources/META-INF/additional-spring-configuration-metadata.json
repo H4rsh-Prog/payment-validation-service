@@ -1,5 +1,17 @@
-{"properties": [{
-  "name": "security.hmac.secret-key",
-  "type": "java.lang.String",
-  "description": "the secret key that will be used for hmac signature generation"
-}]}
+{"properties": [
+  {
+    "name": "security.hmac.secret-key",
+    "type": "java.lang.String",
+    "description": "the secret key that will be used for hmac signature generation"
+  },
+  {
+    "name": "validator.rule-check-list",
+    "type": "java.lang.String",
+    "description": "lists of rules that will load as business validations"
+  },
+  {
+    "name": "validator.enabled",
+    "type": "java.lang.Boolean",
+    "description": "boolean to toggle business validations"
+  }
+]}
