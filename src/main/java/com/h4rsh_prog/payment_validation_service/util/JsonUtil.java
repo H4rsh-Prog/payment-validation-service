@@ -22,14 +22,14 @@ public class JsonUtil {
     public String toCanonicalJson(String jsonBody) {
         if (jsonBody == null || jsonBody.isBlank()) {
             Objects.requireNonNull(jsonBody, "jsonBody must not be null");
-            throw new RuntimeException("jsonBody must not be blank.");
+            throw new IllegalArgumentException("jsonBody must not be blank.");
         }
 
         try {
             JsonNode jsonNode = jsonMapper.readTree(jsonBody);
             return jsonMapper.writeValueAsString(sortObjectKeys(jsonNode));
         } catch (JacksonException exception) {
-            throw new IllegalArgumentException("jsonBody must contain valid JSON", exception);
+            throw new IllegalArgumentException("jsonBody must contain valid JSON");
         }
     }
 

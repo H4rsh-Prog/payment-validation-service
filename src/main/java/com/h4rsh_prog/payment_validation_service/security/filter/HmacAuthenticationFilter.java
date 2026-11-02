@@ -1,4 +1,4 @@
-package com.h4rsh_prog.payment_validation_service.security;
+package com.h4rsh_prog.payment_validation_service.security.filter;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -10,8 +10,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.h4rsh_prog.payment_validation_service.constant.Constant;
+import com.h4rsh_prog.payment_validation_service.security.token.HmacAuthenticationToken;
 import com.h4rsh_prog.payment_validation_service.util.JsonUtil;
-import com.h4rsh_prog.payment_validation_service.util.ValidationUtil;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.HmacSHA256Service;
 
 import jakarta.servlet.FilterChain;
@@ -29,13 +29,7 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
         this.hmacSHA256Service = hmacSHA256Service;
         this.jsonUtil = jsonUtil;
     }
-
-    // @Override
-    // protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
-    //     log.info("SKIPPING HMAC-AUTH-FILTER? : {}",!("/v1/payments".equals(request.getServletPath()) && "POST".equals(request.getMethod())));
-    //     return !("/v1/payments".equals(request.getServletPath()) && "POST".equals(request.getMethod()));
-    // }
-
+    
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -45,16 +39,10 @@ public class HmacAuthenticationFilter extends OncePerRequestFilter {
         String incomingSignature = request.getHeader(Constant.HMAC_HEADER);
         
         String payload = new String(request.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        ValidationUtil.validate(payload);
         payload = jsonUtil.toCanonicalJson(payload);
 
-        try {
-            hmacSHA256Service.verifySignature(payload, incomingSignature);
-            log.info("HMAC SIGNATURE VERIFIED");
-        } catch (RuntimeException exception) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid HMAC signature");
-            return;
-        }
+        hmacSHA256Service.verifySignature(payload, incomingSignature);
+        log.info("HMAC SIGNATURE VERIFIED");
 
         setAuthenticatedContext();
         filterChain.doFilter(request, response);

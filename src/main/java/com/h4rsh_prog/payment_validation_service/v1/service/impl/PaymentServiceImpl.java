@@ -1,13 +1,14 @@
 package com.h4rsh_prog.payment_validation_service.v1.service.impl;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import com.h4rsh_prog.payment_validation_service.constant.ErrorEnum;
 import com.h4rsh_prog.payment_validation_service.constant.ValidatorEnum;
 import com.h4rsh_prog.payment_validation_service.v1.dto.PaymentRequest;
 import com.h4rsh_prog.payment_validation_service.v1.dto.PaymentResponse;
@@ -30,6 +31,11 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public PaymentResponse createPayment(PaymentRequest request) {  //TODO : Implement CreatePayment Functionality        
+        try {
+            Objects.requireNonNull(request);
+        } catch (NullPointerException e) {
+            throw ErrorEnum.INVALID_REQUEST_BODY.getError();
+        }
         validateRules(request);
 
         String txnRef = UUID.randomUUID().toString();
@@ -42,7 +48,11 @@ public class PaymentServiceImpl implements PaymentService {
         List<Class<? extends Validator>> validatorClasses = ValidatorEnum.getValidatorList(rules);
         for(Class<? extends Validator> clazz : validatorClasses) {
             Validator validation = applicationContext.getBean(clazz);
-            validation.validate(request);
+            try {
+                validation.validate(request);
+            } catch (Exception e) {
+                throw ErrorEnum.PAYMENT_VALIDATION_FAILED.getError();
+            }
         }
     }
 }

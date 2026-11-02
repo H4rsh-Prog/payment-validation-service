@@ -1,4 +1,4 @@
-package com.h4rsh_prog.payment_validation_service.security;
+package com.h4rsh_prog.payment_validation_service.security.token;
 
 import java.util.Collection;
 

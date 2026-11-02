@@ -6,11 +6,13 @@ import java.util.Objects;
 public class ValidationUtil {
 
     public static void validate(String value){
-        if(Objects.requireNonNull(value, "Null-Check Failed").isBlank()) { 
-            throw new RuntimeException("Blank-Check Failed");
+        if(Objects.requireNonNull(value, "NULL CHECK FAILED").isBlank()) {
+            throw new IllegalArgumentException("BLANK CHECK FAILED");
+        }
+        if(value == null || value.isBlank()) {
         }
     }
     public static void validate(Object value){
-        Objects.requireNonNull(value, "Null-Check Failed");
+        Objects.requireNonNull(value, "NULL CHECK FAILED");
     }
 }
