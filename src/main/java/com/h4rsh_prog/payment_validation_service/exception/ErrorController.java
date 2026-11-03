@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.h4rsh_prog.payment_validation_service.constant.ErrorEnum;
-import com.h4rsh_prog.payment_validation_service.exception.ErrorController.ErrorResponse;
 import com.h4rsh_prog.payment_validation_service.exception.dto.Error;
 
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +25,6 @@ public class ErrorController {
     }
     @ExceptionHandler(exception = Exception.class)
     public ResponseEntity<ErrorResponse> getDefaultErrorResponse(Exception e) {
-        e.printStackTrace();
         log.error(e.toString());
         Error error = ErrorEnum.GLOBAL_EXCEPTION.getError();
         return generateErrorResponse(error);

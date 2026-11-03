@@ -7,9 +7,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
+import org.springframework.security.web.session.DisableEncodeUrlFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
-import com.h4rsh_prog.payment_validation_service.security.filter.ExceptionHandlerResolverFilter;
+import com.h4rsh_prog.payment_validation_service.security.filter.ErrorHandlingFilter;
 import com.h4rsh_prog.payment_validation_service.security.filter.HmacAuthenticationFilter;
 import com.h4rsh_prog.payment_validation_service.security.filter.HmacValidationFilter;
 import com.h4rsh_prog.payment_validation_service.security.filter.HttpServletRequestCacheFilter;
@@ -43,8 +44,9 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterAfter(new ExceptionHandlerResolverFilter(handlerExceptionResolver), LogoutFilter.class)
-                .addFilterAfter(new HttpServletRequestCacheFilter(), ExceptionHandlerResolverFilter.class)
+                
+                .addFilterAfter(new ErrorHandlingFilter(handlerExceptionResolver), DisableEncodeUrlFilter.class)
+                .addFilterAfter(new HttpServletRequestCacheFilter(), LogoutFilter.class)
                 .addFilterAfter(
                         new HmacValidationFilter(jsonUtil, new HmacAuthenticationFilter(this.hmacSHA256Service, this.jsonUtil)),
                         HttpServletRequestCacheFilter.class);

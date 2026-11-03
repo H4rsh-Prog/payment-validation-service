@@ -8,6 +8,9 @@ import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.TestV
 import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.TestValidator2;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.Validator;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j 
 public enum ValidatorEnum {
     TEST1("test1", TestValidator1.class),
     TEST2("test2", TestValidator2.class);
@@ -37,15 +40,18 @@ public enum ValidatorEnum {
         }
 
         if (!invalidRules.isEmpty()) {
-            throw new IllegalArgumentException(String.format("Undefined Validator Rule(s) : %s", invalidRules));
+            log.error("Undefined validator rules: {}", invalidRules);
+            throw ErrorEnum.VALIDATOR_CONFIGURATION_FAILURE.getError();
         }
 
         return validatorClasses;
     }
     public static Class<? extends Validator> getValidator(String rule) {
         for(ValidatorEnum validator : ValidatorEnum.values()) {
-            if(validator.rule.equals(rule)) return  validator.validatorClass;
+            if(validator.rule.equals(rule)) return validator.validatorClass;
         }
-        throw new IllegalArgumentException("Undefined Validator Rule: " + rule);
+        
+        log.error("Undefined validator rule: {}", rule);
+        throw ErrorEnum.VALIDATOR_CONFIGURATION_FAILURE.getError();
     }
 }

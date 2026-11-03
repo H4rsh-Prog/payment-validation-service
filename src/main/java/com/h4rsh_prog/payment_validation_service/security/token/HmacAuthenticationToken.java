@@ -6,6 +6,8 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 
+import com.h4rsh_prog.payment_validation_service.constant.ErrorEnum;
+
 public class HmacAuthenticationToken extends AbstractAuthenticationToken{
     private final String principal;
     public HmacAuthenticationToken(String principal, Collection<? extends GrantedAuthority> authorities) {
@@ -21,7 +23,7 @@ public class HmacAuthenticationToken extends AbstractAuthenticationToken{
 
     @Override
     public @Nullable Object getCredentials() {
-        throw new UnsupportedOperationException("HmacAuthenticationToken Does not support Credentials");
+        throw ErrorEnum.UNIMPLEMENTED_OPERATION.getError();
     }
 
 }

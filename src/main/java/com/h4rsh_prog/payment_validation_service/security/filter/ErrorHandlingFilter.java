@@ -10,11 +10,11 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-public class ExceptionHandlerResolverFilter extends OncePerRequestFilter {
+public class ErrorHandlingFilter extends OncePerRequestFilter {
     
     private final HandlerExceptionResolver handlerExceptionResolver;
 
-    public ExceptionHandlerResolverFilter(HandlerExceptionResolver handlerExceptionResolver) {
+    public ErrorHandlingFilter(HandlerExceptionResolver handlerExceptionResolver) {
         this.handlerExceptionResolver = handlerExceptionResolver;
     }
 

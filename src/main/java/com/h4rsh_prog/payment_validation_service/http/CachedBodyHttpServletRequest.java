@@ -5,6 +5,8 @@ import java.io.IOException;
 
 import org.springframework.util.StreamUtils;
 
+import com.h4rsh_prog.payment_validation_service.constant.ErrorEnum;
+
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,7 +45,7 @@ class CachedBodyServletRequestInputStream extends ServletInputStream{
 
     @Override
     public void setReadListener(ReadListener arg0) {
-        throw new UnsupportedOperationException("Unimplemented method 'setReadListener'");
+        throw ErrorEnum.UNIMPLEMENTED_OPERATION.getError();
     }
 
     @Override

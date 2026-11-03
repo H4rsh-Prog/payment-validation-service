@@ -19,24 +19,37 @@ public enum ErrorEnum {
      * 001 -> PaymentService
      * 002 -> HmacSHA256Service
      * 003 -> Validator
+     * 004 -> JsonUtil
+     * 004 -> JsonUtil
+     * 005 -> ValidationUtil
      * 
     */
-
-    GLOBAL_EXCEPTION(new Error(                 "1050000", HttpStatus.INTERNAL_SERVER_ERROR, "Something went Wrong, Please try again later")),
-    INVALID_REQUEST_BODY(new Error(             "1040000", HttpStatus.BAD_REQUEST, "Invalid request body, Please provide proper request structure")),
+    // GENERIC ERRORS
+    GLOBAL_EXCEPTION(new Error(                 "1050000", HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred. Please try again later.")),
+    UNIMPLEMENTED_OPERATION(new Error(          "1050001", HttpStatus.INTERNAL_SERVER_ERROR, "This operation is not supported.")),
+    INVALID_REQUEST_BODY(new Error(             "1040000", HttpStatus.BAD_REQUEST, "The request body is invalid or does not match the expected format.")),
     
     // HMAC ERRORS
-    HMAC_GENERATION_FAILURE(new Error(          "1050020", HttpStatus.INTERNAL_SERVER_ERROR, "Unable to generate HMAC-SHA256 signature")),
-    HMAC_INVALID_SIGNATURE(new Error(           "1040020", HttpStatus.BAD_REQUEST, "Invalid Signature, Incoming Signature from Invoker did not Match Expecting Signature")),
-    HMAC_MISSING_SIGNATURE(new Error(           "1040021", HttpStatus.BAD_REQUEST, "Missing Hmac Signature, Could not find a Signature in Hmac-Signature Header from Invoker")),
-    HMAC_MISSING_HEADER(new Error(              "1040022", HttpStatus.BAD_REQUEST, "Missing Hmac-Signature Header, Could not find neccessary header from Invoker")),
-    HMAC_INVALID_PAYLOAD(new Error(             "1040023", HttpStatus.BAD_REQUEST, "Invalid Payload, Request Body must provide valid JSON.")),
-    HMAC_MISSING_PAYLOAD(new Error(             "1040024", HttpStatus.BAD_REQUEST, "Missing Payload, Could not find incoming Payload from Invoker")),
+    HMAC_GENERATION_FAILURE(new Error(          "1050020", HttpStatus.INTERNAL_SERVER_ERROR, "The HMAC-SHA256 signature could not be generated.")),
+    HMAC_INVALID_SIGNATURE(new Error(           "1040020", HttpStatus.BAD_REQUEST, "The HMAC signature is invalid.")),
+    HMAC_MISSING_SIGNATURE(new Error(           "1040021", HttpStatus.BAD_REQUEST, "The HMAC signature is required.")),
+    HMAC_MISSING_HEADER(new Error(              "1040022", HttpStatus.BAD_REQUEST, "The HMAC-Signature header is required.")),
+    HMAC_INVALID_PAYLOAD(new Error(             "1040023", HttpStatus.BAD_REQUEST, "The request body must contain valid JSON.")),
+    HMAC_MISSING_PAYLOAD(new Error(             "1040024", HttpStatus.BAD_REQUEST, "The request body is required.")),
 
     // VALIDATION ERRORS
-    PAYMENT_VALIDATION_FAILED(new Error(        "1040030", HttpStatus.BAD_REQUEST, "Payment request validation failed")),
-    VALIDATOR_CONFIGURATION_FAILURE(new Error(  "1050030", HttpStatus.INTERNAL_SERVER_ERROR, "Payment validation rules are misconfigured")),
+    VALIDATOR_CONFIGURATION_FAILURE(new Error(  "1050030", HttpStatus.INTERNAL_SERVER_ERROR, "Payment validation rules are misconfigured.")),
+    PAYMENT_VALIDATION_FAILED(new Error(        "1040030", HttpStatus.BAD_REQUEST, "The payment request failed validation.")),
 
+    // JSON UTILITY ERRORS
+    JSON_SERIALIZATION_FAILURE(new Error(        "1050040", HttpStatus.INTERNAL_SERVER_ERROR, "The object could not be serialized as JSON.")),
+    JSON_INPUT_MISSING(new Error(                "1040040", HttpStatus.BAD_REQUEST, "JSON input is required.")),
+    JSON_INPUT_INVALID(new Error(                "1040041", HttpStatus.BAD_REQUEST, "The input is not valid JSON.")),
+    JSON_OBJECT_MISSING(new Error(               "1040042", HttpStatus.BAD_REQUEST, "The object to serialize is required.")),
+
+    // VALIDATION UTILITY ERRORS
+    VALIDATION_VALUE_NULL(new Error(              "1040050", HttpStatus.BAD_REQUEST, "A value is required.")),
+    VALIDATION_VALUE_BLANK(new Error(             "1040051", HttpStatus.BAD_REQUEST, "A value must not be blank.")),
 
     ;
     private final Error error;

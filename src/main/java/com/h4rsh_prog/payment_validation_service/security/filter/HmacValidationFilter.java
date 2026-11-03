@@ -7,6 +7,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.h4rsh_prog.payment_validation_service.constant.Constant;
 import com.h4rsh_prog.payment_validation_service.constant.ErrorEnum;
+import com.h4rsh_prog.payment_validation_service.exception.dto.Error;
 import com.h4rsh_prog.payment_validation_service.util.JsonUtil;
 import com.h4rsh_prog.payment_validation_service.util.ValidationUtil;
 
@@ -39,22 +40,23 @@ public class HmacValidationFilter extends OncePerRequestFilter {
 
         try {
             ValidationUtil.validate(request.getHeader(Constant.HMAC_HEADER));
-        } catch (NullPointerException e) {
-            throw ErrorEnum.HMAC_MISSING_HEADER.getError();
-        } catch (IllegalArgumentException e) {
+        } catch (Error error) {
+            if (ErrorEnum.VALIDATION_VALUE_NULL.getError().getCode().equals(error.getCode())) {
+                throw ErrorEnum.HMAC_MISSING_HEADER.getError();
+            }
             throw ErrorEnum.HMAC_MISSING_SIGNATURE.getError();
         }
 
         String payload = new String(request.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         try {
             ValidationUtil.validate(payload);
-        } catch (NullPointerException | IllegalArgumentException e) {
+        } catch (Error e) {
             throw ErrorEnum.HMAC_MISSING_PAYLOAD.getError();
         }
 
         try {
             jsonUtil.toCanonicalJson(payload);
-        } catch (NullPointerException | IllegalArgumentException e) {
+        } catch (Error e) {
             throw ErrorEnum.HMAC_INVALID_PAYLOAD.getError();
         }
 
