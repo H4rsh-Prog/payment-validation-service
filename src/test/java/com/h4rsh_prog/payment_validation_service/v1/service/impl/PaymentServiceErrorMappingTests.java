@@ -16,21 +16,21 @@ import org.springframework.core.env.Environment;
 import com.h4rsh_prog.payment_validation_service.constant.ErrorEnum;
 import com.h4rsh_prog.payment_validation_service.exception.dto.Error;
 import com.h4rsh_prog.payment_validation_service.v1.dto.PaymentRequest;
-import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.TestValidator1;
+import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.DuplicateTxnReference;
 
 class PaymentServiceErrorMappingTests {
     private Environment environment;
     private ApplicationContext applicationContext;
-    private TestValidator1 validator;
+    private DuplicateTxnReference validator;
     private PaymentServiceImpl paymentService;
 
     @BeforeEach
     void setUp() {
         environment = mock(Environment.class);
         applicationContext = mock(ApplicationContext.class);
-        validator = mock(TestValidator1.class);
-        when(environment.getProperty("validator.rule-check-list", "")).thenReturn("test1");
-        when(applicationContext.getBean(TestValidator1.class)).thenReturn(validator);
+        validator = mock(DuplicateTxnReference.class);
+        when(environment.getProperty("validator.rule-check-list", "")).thenReturn("duplicate_txn_reference");
+        when(applicationContext.getBean(DuplicateTxnReference.class)).thenReturn(validator);
         paymentService = new PaymentServiceImpl(applicationContext, environment);
     }
 
@@ -42,24 +42,24 @@ class PaymentServiceErrorMappingTests {
     }
 
     @Test
-    void mapsValidatorRejectionToPaymentValidationError() {
-        doThrow(new IllegalArgumentException("invalid payment fields"))
+    void mapsDuplicateReferenceRejectionToPaymentValidationError() {
+        doThrow(ErrorEnum.DUPLICATE_TXN_REFERNCE.getError())
                 .when(validator).validate(any(PaymentRequest.class));
 
         Error error = assertThrows(Error.class, () -> paymentService.createPayment(validRequest()));
 
-        assertEquals("1040030", error.getCode());
-        assertEquals(ErrorEnum.PAYMENT_VALIDATION_FAILED.getError().getStatus(), error.getStatus());
+        assertEquals("1040031", error.getCode());
+        assertEquals(ErrorEnum.DUPLICATE_TXN_REFERNCE.getError().getStatus(), error.getStatus());
     }
 
     @Test
-    void doesNotMapUnexpectedValidatorFailureToClientValidationError() {
+    void mapsUnexpectedValidatorFailureToConfigurationError() {
         doThrow(new IllegalStateException("validator infrastructure failed"))
                 .when(validator).validate(any(PaymentRequest.class));
 
         Error error = assertThrows(Error.class, () -> paymentService.createPayment(validRequest()));
 
-        assertSameError(ErrorEnum.GLOBAL_EXCEPTION.getError(), error);
+        assertSameError(ErrorEnum.VALIDATOR_CONFIGURATION_FAILURE.getError(), error);
     }
 
     @Test
@@ -74,8 +74,8 @@ class PaymentServiceErrorMappingTests {
 
     @Test
     void mapsMissingValidatorBeanToConfigurationError() {
-        doThrow(new NoSuchBeanDefinitionException(TestValidator1.class))
-                .when(applicationContext).getBean(TestValidator1.class);
+        doThrow(new NoSuchBeanDefinitionException(DuplicateTxnReference.class))
+            .when(applicationContext).getBean(DuplicateTxnReference.class);
 
         Error error = assertThrows(Error.class, () -> paymentService.createPayment(validRequest()));
 
