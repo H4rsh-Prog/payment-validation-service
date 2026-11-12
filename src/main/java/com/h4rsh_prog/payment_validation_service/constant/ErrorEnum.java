@@ -40,6 +40,7 @@ public enum ErrorEnum {
     // VALIDATION ERRORS
     VALIDATOR_CONFIGURATION_FAILURE(new Error(  "1050030", HttpStatus.INTERNAL_SERVER_ERROR, "Payment validation rules are misconfigured.")),
     PAYMENT_VALIDATION_FAILED(new Error(        "1040030", HttpStatus.BAD_REQUEST, "The payment request failed validation.")),
+    DUPLICATE_TXN_REFERNCE(new Error(           "1040031", HttpStatus.BAD_REQUEST, "The payment request contains duplicate merchant transaction reference.")),
 
     // JSON UTILITY ERRORS
     JSON_SERIALIZATION_FAILURE(new Error(        "1050040", HttpStatus.INTERNAL_SERVER_ERROR, "The object could not be serialized as JSON.")),

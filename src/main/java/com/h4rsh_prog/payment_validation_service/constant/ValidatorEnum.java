@@ -4,17 +4,16 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.TestValidator1;
-import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.TestValidator2;
+import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.DuplicateTxnReference;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.Validator;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j 
 public enum ValidatorEnum {
-    TEST1("test1", TestValidator1.class),
-    TEST2("test2", TestValidator2.class);
+    DUPLICATE_TXN_REFERENCE("duplicate_txn_reference", DuplicateTxnReference.class),
 
+    ;
     private final String rule;
     private final Class<? extends Validator> validatorClass;
 

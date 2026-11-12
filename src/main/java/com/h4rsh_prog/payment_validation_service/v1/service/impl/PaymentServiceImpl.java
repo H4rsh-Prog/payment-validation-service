@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import com.h4rsh_prog.payment_validation_service.constant.ErrorEnum;
 import com.h4rsh_prog.payment_validation_service.constant.ValidatorEnum;
+import com.h4rsh_prog.payment_validation_service.exception.dto.Error;
 import com.h4rsh_prog.payment_validation_service.v1.dto.PaymentRequest;
 import com.h4rsh_prog.payment_validation_service.v1.dto.PaymentResponse;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.PaymentService;
@@ -51,7 +52,11 @@ public class PaymentServiceImpl implements PaymentService {
             try {
                 validation.validate(request);
             } catch (Exception e) {
-                throw ErrorEnum.PAYMENT_VALIDATION_FAILED.getError();
+                if(e instanceof Error) {
+                    throw e;
+                } else {
+                    throw ErrorEnum.PAYMENT_VALIDATION_FAILED.getError();
+                }
             }
         }
     }
