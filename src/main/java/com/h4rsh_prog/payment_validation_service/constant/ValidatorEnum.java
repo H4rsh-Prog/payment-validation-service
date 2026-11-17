@@ -5,13 +5,15 @@ import java.util.Arrays;
 import java.util.List;
 
 import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.DuplicateTxnReference;
+import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.PaymentAttemptThreshold;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.Validator;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j 
 public enum ValidatorEnum {
-    DUPLICATE_TXN_REFERENCE("duplicate_txn_reference", DuplicateTxnReference.class),
+    DUPLICATE_TXN_REFERENCE("DUPLICATE_TXN_REFERENCE", DuplicateTxnReference.class),
+    PAYMENT_ATTEMPT_THRESHOLD("PAYMENT_ATTEMPT_THRESHOLD", PaymentAttemptThreshold.class)
 
     ;
     private final String rule;
@@ -22,7 +24,7 @@ public enum ValidatorEnum {
         this.validatorClass = validatorClass;
     }
 
-    public static List<Class<? extends Validator>> getValidatorList(String[] rules) {
+    public static List<Class<? extends Validator>> getValidatorList(List<String> rules) {
         List<String> invalidRules = new ArrayList<>();
         List<Class<? extends Validator>> validatorClasses = new ArrayList<>();
 

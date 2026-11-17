@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 
 import com.h4rsh_prog.payment_validation_service.constant.ErrorEnum;
 
+import lombok.AllArgsConstructor;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -12,12 +13,9 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 @Component
+@AllArgsConstructor 
 public class JsonUtil {
     private final JsonMapper jsonMapper;
-
-    public JsonUtil(JsonMapper jsonMapper) {
-        this.jsonMapper = jsonMapper;
-    }
 
     public String toCanonicalJson(String jsonBody) {
         if (jsonBody == null || jsonBody.isBlank()) {

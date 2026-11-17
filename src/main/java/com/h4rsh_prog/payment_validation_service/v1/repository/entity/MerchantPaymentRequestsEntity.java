@@ -19,7 +19,7 @@ import lombok.Data;
 		uniqueConstraints = @UniqueConstraint(
 				name = "uk_merchant_txn_reference",
 				columnNames = "merchant_txn_reference"))
-public class MerchantPaymentRequests {
+public class MerchantPaymentRequestsEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,7 +43,7 @@ public class MerchantPaymentRequests {
 			columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP")
 	private LocalDateTime updatedAt;
 
-    public MerchantPaymentRequests(String endUserId, String merchantTxnReference, String transactionRequest){
+    public MerchantPaymentRequestsEntity(String endUserId, String merchantTxnReference, String transactionRequest){
         this.endUserId = endUserId;
         this.merchantTxnReference = merchantTxnReference;
         this.transactionRequest = transactionRequest;

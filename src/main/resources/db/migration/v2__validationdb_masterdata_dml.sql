@@ -2,12 +2,12 @@
 INSERT INTO pis_validation_ms.validation_rules
     (validator_name, is_active, priority)
 VALUES
-    ('DUPLICATION_TXN_RULE', TRUE, 0);
+    ('DUPLICATION_TXN', TRUE, 0);
 
 INSERT INTO pis_validation_ms.validation_rules
     (validator_name, is_active, priority)
 VALUES
-    ('PAYMENT_ATTEMPT_THRESHOLD_RULE', TRUE, 10);
+    ('PAYMENT_ATTEMPT_THRESHOLD', TRUE, 10);
 
 
 -- Validation Rule Parameters
@@ -17,7 +17,7 @@ VALUES
 (
     (SELECT id
      FROM pis_validation_ms.validation_rules
-     WHERE validator_name = 'PAYMENT_ATTEMPT_THRESHOLD_RULE'),
+     WHERE validator_name = 'PAYMENT_ATTEMPT_THRESHOLD'),
     'duration_in_mins',
     '2'
 );
@@ -28,7 +28,7 @@ VALUES
 (
     (SELECT id
      FROM pis_validation_ms.validation_rules
-     WHERE validator_name = 'PAYMENT_ATTEMPT_THRESHOLD_RULE'),
+     WHERE validator_name = 'PAYMENT_ATTEMPT_THRESHOLD'),
     'max_payment_threshold',
     '5'
 );
