@@ -14,6 +14,7 @@ import com.h4rsh_prog.payment_validation_service.exception.dto.Error;
 import com.h4rsh_prog.payment_validation_service.v1.dto.PaymentRequest;
 import com.h4rsh_prog.payment_validation_service.v1.dto.PaymentResponse;
 import com.h4rsh_prog.payment_validation_service.v1.repository.ValidationRulesRepository;
+import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.cache.ValidatorCache;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.PaymentService;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.Validator;
 
@@ -24,13 +25,9 @@ import lombok.extern.slf4j.Slf4j;
 public class PaymentServiceImpl implements PaymentService {
 
     private final ApplicationContext applicationContext;
-    private final List<Class<? extends Validator>> validatorClasses;
 
     public PaymentServiceImpl(ApplicationContext applicationContext, Environment environment, ValidationRulesRepository validationRulesRepository) {
         this.applicationContext = applicationContext;
-        List<String> ruleList = validationRulesRepository.findValidatorNameByIsActiveTrueOrderByPriorityAsc();
-        log.info("INITIALIZED BUSINESS VALIDATION RULE LIST : {}",ruleList);
-        this.validatorClasses = ValidatorEnum.getValidatorList(ruleList);
     }
 
     @Override
@@ -47,6 +44,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     public void validateRules(PaymentRequest request){
+        List<Class<? extends Validator>> validatorClasses = ValidatorEnum.getValidatorList(ValidatorCache.validatorNames);
         for(Class<? extends Validator> clazz : validatorClasses) {
             Validator validation = applicationContext.getBean(clazz);
             try {
