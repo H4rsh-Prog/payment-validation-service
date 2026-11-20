@@ -1,11 +1,12 @@
 package com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.cache;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 
+import org.springframework.data.redis.core.HashOperations;
+import org.springframework.data.redis.core.ListOperations;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import com.h4rsh_prog.payment_validation_service.v1.repository.ValidationRulesRepository;
@@ -14,31 +15,59 @@ import com.h4rsh_prog.payment_validation_service.v1.repository.entity.Validation
 
 @Service 
 public final class ValidatorCache {
-    public static List<String> validatorNames;
-    public static Map<String, Map<String, String>> validatorParams;
-    
-    private final ValidationRulesRepository validationRulesRepository;
+    private static final String LIST_NAME = "validator-rules";
+    private static final String MAP_PREFIX = "validator-param-";
 
-    ValidatorCache(ValidationRulesRepository validationRulesRepository){
+    private static ListOperations<String, String> listOperations;
+    private static HashOperations<String, String, String> hashOperations;
+
+    private final ValidationRulesRepository validationRulesRepository;
+    private final RedisTemplate<String, String> redisTemplate;
+
+    ValidatorCache(
+        ValidationRulesRepository validationRulesRepository,
+        RedisTemplate<String, String> redisTemplate
+    ){
         this.validationRulesRepository = validationRulesRepository;
-        init();
+        this.redisTemplate = redisTemplate;
+        listOperations = redisTemplate.opsForList();
+        hashOperations = redisTemplate.opsForHash();
+        setUp();
     }
-    public void init(){
-        validatorNames = new ArrayList<String>();
-        validatorParams = new HashMap<String, Map<String, String>>();
+    public static List<String> getValidatorNames() {
+        return listOperations.range(LIST_NAME, 0, -1);
+    }
+    public static String getParam(String validatorName, String paramName) {
+        return hashOperations.get(MAP_PREFIX + validatorName, paramName);
+    }
+    public void setUp(){
+        flushCache();
+        List<String> validatorNames = new ArrayList<>();
         List<ValidationRulesEntity> entities = validationRulesRepository.findValidationRulesWithParamsByIsActiveTrueOrderByPriority();
         for(ValidationRulesEntity entity : entities) {
             validatorNames.add(entity.getValidatorName());
-            Map<String, String> params = new HashMap<String, String>();
             entity.getParams().stream().forEach(new Consumer<ValidationRuleParamEntity>() {
                 @Override
                 public void accept(ValidationRuleParamEntity vrp) {
-                    params.put(vrp.getParamName(), vrp.getParamValue());
+                    hashOperations.put(
+                        MAP_PREFIX+entity.getValidatorName(),
+                        vrp.getParamName(),
+                        vrp.getParamValue()
+                    );
                 }
             });
-            if(params.size()!=0) {
-                validatorParams.put(entity.getValidatorName(), params);
+        }
+        listOperations.rightPushAll(LIST_NAME, validatorNames);
+    }
+    private void flushCache(){
+        List<String> previousNames = listOperations.range(LIST_NAME, 0, -1);
+        redisTemplate.delete(LIST_NAME);
+        if (previousNames != null && !previousNames.isEmpty()) {
+            List<String> oldParamKeys = new ArrayList<>();
+            for (String name : previousNames) {
+                oldParamKeys.add(MAP_PREFIX + name);
             }
+            redisTemplate.delete(oldParamKeys);
         }
     }
 }

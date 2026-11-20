@@ -44,7 +44,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     public void validateRules(PaymentRequest request){
-        List<Class<? extends Validator>> validatorClasses = ValidatorEnum.getValidatorList(ValidatorCache.validatorNames);
+        List<Class<? extends Validator>> validatorClasses = ValidatorEnum.getValidatorList(ValidatorCache.getValidatorNames());
         for(Class<? extends Validator> clazz : validatorClasses) {
             Validator validation = applicationContext.getBean(clazz);
             try {

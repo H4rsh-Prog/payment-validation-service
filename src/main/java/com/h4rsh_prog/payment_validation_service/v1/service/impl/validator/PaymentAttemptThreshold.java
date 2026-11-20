@@ -1,7 +1,6 @@
 package com.h4rsh_prog.payment_validation_service.v1.service.impl.validator;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
@@ -11,27 +10,23 @@ import com.h4rsh_prog.payment_validation_service.v1.repository.MerchantPaymentRe
 import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.cache.ValidatorCache;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.Validator;
 
+import lombok.RequiredArgsConstructor;
+
 @Service 
+@RequiredArgsConstructor 
 public class PaymentAttemptThreshold implements Validator {
-    private final int durationInMinutes;
-    private final int attemptThreshold;
-
+    private static final String MAX_PAYMENT_THRESHOLD = "max_payment_threshold";
+    private static final String DURATION_IN_MINS = "duration_in_mins";
+    private static final String VALIDATOR_RULE_NAME = "PAYMENT_ATTEMPT_THRESHOLD";
     private final MerchantPaymentRequestsRepository merchantPaymentRequestsRepository;
-
-    PaymentAttemptThreshold(MerchantPaymentRequestsRepository merchantPaymentRequestsRepository){
-        Map<String, String> params = ValidatorCache.validatorParams.get("PAYMENT_ATTEMPT_THRESHOLD");
-        durationInMinutes = Integer.valueOf(params.get("duration_in_mins"));
-        attemptThreshold = Integer.valueOf(params.get("max_payment_threshold"));
-        this.merchantPaymentRequestsRepository = merchantPaymentRequestsRepository;
-    }
 
     @Override
     public void validate(PaymentRequest request) {
         long attemptCount = this.merchantPaymentRequestsRepository.countByEndUserIdAndCreatedAtAfter(
             request.user().endUserId(),
-            LocalDateTime.now().minusMinutes(durationInMinutes)
+            LocalDateTime.now().minusMinutes(Integer.valueOf(ValidatorCache.getParam(VALIDATOR_RULE_NAME, DURATION_IN_MINS)))
         );
-        if(attemptCount>attemptThreshold) {
+        if(attemptCount>Integer.valueOf(ValidatorCache.getParam(VALIDATOR_RULE_NAME, MAX_PAYMENT_THRESHOLD))) {
             throw ErrorEnum.PAYMENT_ATTEMPT_THRESHOLD_REACHED.getError();
         }
     }
