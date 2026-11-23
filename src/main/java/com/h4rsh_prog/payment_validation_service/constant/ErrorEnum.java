@@ -39,6 +39,7 @@ public enum ErrorEnum {
 
     // VALIDATION ERRORS
     VALIDATOR_CONFIGURATION_FAILURE(new Error(  "1050030", HttpStatus.INTERNAL_SERVER_ERROR, "Payment validation rules are misconfigured.")),
+    INVALID_VALIDATION_RULE_PARAM(new Error(    "1050031", HttpStatus.INTERNAL_SERVER_ERROR, "Invalid validation rule parameter.")),
     PAYMENT_VALIDATION_FAILED(new Error(        "1040030", HttpStatus.BAD_REQUEST, "The payment request failed validation.")),
     DUPLICATE_TXN_REFERNCE(new Error(           "1040031", HttpStatus.BAD_REQUEST, "The payment request contains duplicate merchant transaction reference.")),
     PAYMENT_ATTEMPT_THRESHOLD_REACHED(new Error("1040032", HttpStatus.BAD_REQUEST, "The maximum number of payment attempts has been reached.")),

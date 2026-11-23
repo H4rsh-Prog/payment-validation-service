@@ -13,5 +13,10 @@
     "name": "validator.enabled",
     "type": "java.lang.Boolean",
     "description": "boolean to toggle business validations"
+  },
+  {
+    "name": "validator.cache.type",
+    "type": "java.lang.String",
+    "description": "validator rule cache implementation type, values : (local/redis)"
   }
 ]}

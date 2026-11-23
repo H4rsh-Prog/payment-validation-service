@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.ListOperations;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -12,9 +13,15 @@ import org.springframework.stereotype.Service;
 import com.h4rsh_prog.payment_validation_service.v1.repository.ValidationRulesRepository;
 import com.h4rsh_prog.payment_validation_service.v1.repository.entity.ValidationRuleParamEntity;
 import com.h4rsh_prog.payment_validation_service.v1.repository.entity.ValidationRulesEntity;
+import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.ValidatorCache;
 
 @Service 
-public final class ValidatorCache {
+@ConditionalOnProperty (
+    prefix = "validator.cache",
+    name = "type",
+    havingValue = "redis"
+)
+public final class RedisCache implements ValidatorCache {
     private static final String LIST_NAME = "validator-rules";
     private static final String MAP_PREFIX = "validator-param-";
 
@@ -24,7 +31,7 @@ public final class ValidatorCache {
     private final ValidationRulesRepository validationRulesRepository;
     private final RedisTemplate<String, String> redisTemplate;
 
-    ValidatorCache(
+    RedisCache(
         ValidationRulesRepository validationRulesRepository,
         RedisTemplate<String, String> redisTemplate
     ){
@@ -33,12 +40,6 @@ public final class ValidatorCache {
         listOperations = redisTemplate.opsForList();
         hashOperations = redisTemplate.opsForHash();
         setUp();
-    }
-    public static List<String> getValidatorNames() {
-        return listOperations.range(LIST_NAME, 0, -1);
-    }
-    public static String getParam(String validatorName, String paramName) {
-        return hashOperations.get(MAP_PREFIX + validatorName, paramName);
     }
     public void setUp(){
         flushCache();
@@ -69,5 +70,25 @@ public final class ValidatorCache {
             }
             redisTemplate.delete(oldParamKeys);
         }
+    }
+    
+    @Override 
+    public List<String> getValidatorNames() {
+        return listOperations.range(LIST_NAME, 0, -1);
+    }
+    @Override 
+    public String getParam(String validatorName, String paramName) {
+        String param = hashOperations.get(MAP_PREFIX + validatorName, paramName);
+
+        if(param == null || param.isBlank()) {
+            setUp();
+            param = hashOperations.get(MAP_PREFIX + validatorName, paramName);    
+            if(param == null || param.isBlank()) {
+                throw com.h4rsh_prog.payment_validation_service.constant.ErrorEnum
+                    .INVALID_VALIDATION_RULE_PARAM.getError();
+            }
+        }
+
+        return param;
     }
 }

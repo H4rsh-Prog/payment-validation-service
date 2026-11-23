@@ -5,7 +5,6 @@ import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.context.ApplicationContext;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.h4rsh_prog.payment_validation_service.constant.ErrorEnum;
@@ -13,10 +12,9 @@ import com.h4rsh_prog.payment_validation_service.constant.ValidatorEnum;
 import com.h4rsh_prog.payment_validation_service.exception.dto.Error;
 import com.h4rsh_prog.payment_validation_service.v1.dto.PaymentRequest;
 import com.h4rsh_prog.payment_validation_service.v1.dto.PaymentResponse;
-import com.h4rsh_prog.payment_validation_service.v1.repository.ValidationRulesRepository;
-import com.h4rsh_prog.payment_validation_service.v1.service.impl.validator.cache.ValidatorCache;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.PaymentService;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.Validator;
+import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.ValidatorCache;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -25,9 +23,11 @@ import lombok.extern.slf4j.Slf4j;
 public class PaymentServiceImpl implements PaymentService {
 
     private final ApplicationContext applicationContext;
+    private final ValidatorCache validatorCache;
 
-    public PaymentServiceImpl(ApplicationContext applicationContext, Environment environment, ValidationRulesRepository validationRulesRepository) {
+    public PaymentServiceImpl(ApplicationContext applicationContext, ValidatorCache validatorCache) {
         this.applicationContext = applicationContext;
+        this.validatorCache = validatorCache;
     }
 
     @Override
@@ -44,7 +44,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     public void validateRules(PaymentRequest request){
-        List<Class<? extends Validator>> validatorClasses = ValidatorEnum.getValidatorList(ValidatorCache.getValidatorNames());
+        List<Class<? extends Validator>> validatorClasses = ValidatorEnum.getValidatorList(validatorCache.getValidatorNames());
         for(Class<? extends Validator> clazz : validatorClasses) {
             Validator validation = applicationContext.getBean(clazz);
             try {
