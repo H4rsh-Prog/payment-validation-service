@@ -28,6 +28,7 @@ public enum ErrorEnum {
     GLOBAL_EXCEPTION(new Error(                 "1050000", HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred. Please try again later.")),
     UNIMPLEMENTED_OPERATION(new Error(          "1050001", HttpStatus.INTERNAL_SERVER_ERROR, "This operation is not supported.")),
     INVALID_REQUEST_BODY(new Error(             "1040000", HttpStatus.BAD_REQUEST, "The request body is invalid or does not match the expected format.")),
+    INVALID_FIELDS(new Error(                   "1040001", HttpStatus.BAD_REQUEST, "The request body contains invalid fields.")), // REGENERATED AT CONTROLLER, HERE ONLY FOR REFERENCE
     
     // HMAC ERRORS
     HMAC_GENERATION_FAILURE(new Error(          "1050020", HttpStatus.INTERNAL_SERVER_ERROR, "The HMAC-SHA256 signature could not be generated.")),
