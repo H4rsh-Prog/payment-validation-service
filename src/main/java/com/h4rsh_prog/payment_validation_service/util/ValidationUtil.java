@@ -1,16 +1,22 @@
 package com.h4rsh_prog.payment_validation_service.util;
 
-import java.util.Objects;
-
+import com.h4rsh_prog.payment_validation_service.constant.ErrorEnum;
 
 public class ValidationUtil {
 
     public static void validate(String value){
-        if(Objects.requireNonNull(value, "Null-Check Failed").isBlank()) { 
-            throw new RuntimeException("Blank-Check Failed");
+        if (value == null) {
+            throw ErrorEnum.VALIDATION_VALUE_NULL.getError();
+        }
+
+        if (value.isBlank()) {
+            throw ErrorEnum.VALIDATION_VALUE_BLANK.getError();
         }
     }
+
     public static void validate(Object value){
-        Objects.requireNonNull(value, "Null-Check Failed");
+        if (value == null) {
+            throw ErrorEnum.VALIDATION_VALUE_NULL.getError();
+        }
     }
 }

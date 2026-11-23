@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.h4rsh_prog.payment_validation_service.constant.Constant;
+import com.h4rsh_prog.payment_validation_service.constant.ErrorEnum;
 import com.h4rsh_prog.payment_validation_service.util.ValidationUtil;
 import com.h4rsh_prog.payment_validation_service.v1.service.interfaces.HmacSHA256Service;
 
@@ -26,14 +27,17 @@ public class HmacSHA256ServiceImpl implements HmacSHA256Service {
 
     @Override
     public String generateSignature(String payload) {
-        ValidationUtil.validate(payload);
-
+        try {
+            ValidationUtil.validate(payload);
+        } catch (Exception e) {
+            throw ErrorEnum.HMAC_MISSING_PAYLOAD.getError();
+        }
         try {
             Mac mac = Mac.getInstance(Constant.HMAC_SHA256_ALGO);
             mac.init(new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), Constant.HMAC_SHA256_ALGO));
             return HexFormat.of().formatHex(mac.doFinal(payload.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException | InvalidKeyException exception) {
-            throw new IllegalStateException("Unable to generate HMAC-SHA256 signature", exception);
+            throw ErrorEnum.HMAC_GENERATION_FAILURE.getError();
         }
     }
 
@@ -43,10 +47,7 @@ public class HmacSHA256ServiceImpl implements HmacSHA256Service {
         boolean isValid = expectedSignature.equals(incomingSignature);
 
         if (!isValid) {
-            throw new RuntimeException(String.format(
-                    "Invalid Signature, Incoming Signature from Invoker did not match Expecting Signature: \nincoming={}\nexpected={}",
-                    incomingSignature,
-                    expectedSignature));
+            throw ErrorEnum.HMAC_INVALID_SIGNATURE.getError();
         }
     }
 
