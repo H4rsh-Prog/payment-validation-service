@@ -18,5 +18,10 @@
     "name": "validator.cache.type",
     "type": "java.lang.String",
     "description": "validator rule cache implementation type, values : (local/redis)"
+  },
+  {
+    "name": "uri.stripe-provider",
+    "type": "java.lang.String",
+    "description": "uri endpoint for 'stripe-provider-service' microservice"
   }
 ]}
