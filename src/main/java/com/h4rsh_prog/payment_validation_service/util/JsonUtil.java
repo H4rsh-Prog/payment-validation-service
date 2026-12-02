@@ -61,4 +61,8 @@ public class JsonUtil {
 
         return jsonNode;
     }
+
+    public <R> R deserialize(String JSON, Class<R> clazz) {
+        return jsonMapper.readValue(JSON, clazz);
+    }
 }

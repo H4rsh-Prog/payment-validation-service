@@ -30,7 +30,7 @@ public class ValidCurrenciesConstraint implements ConstraintValidator<ValidCurre
             if(actualCurrency == null || actualCurrency.isBlank()) {
                 return true;
             }
-            if (actualCurrency != expectedCurrency) {
+            if (!actualCurrency.equals(expectedCurrency)) {
                 return false;
             }
         }
