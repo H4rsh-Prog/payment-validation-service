@@ -25,10 +25,10 @@ public enum ErrorEnum {
      * 
     */
     // GENERIC ERRORS
-    GLOBAL_EXCEPTION(new Error(                 "1050000", HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred. Please try again later.")),
-    UNIMPLEMENTED_OPERATION(new Error(          "1050001", HttpStatus.INTERNAL_SERVER_ERROR, "This operation is not supported.")),
-    INVALID_REQUEST_BODY(new Error(             "1040000", HttpStatus.BAD_REQUEST, "The request body is invalid or does not match the expected format.")),
-    INVALID_FIELDS(new Error(                   "1040001", HttpStatus.BAD_REQUEST, "The request body contains invalid fields.")), // REGENERATED AT CONTROLLER, HERE ONLY FOR REFERENCE
+    PV_GLOBAL_EXCEPTION(new Error(                 "1050000", HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred. Please try again later.")),
+    PV_UNIMPLEMENTED_OPERATION(new Error(          "1050001", HttpStatus.INTERNAL_SERVER_ERROR, "This operation is not supported.")),
+    PV_INVALID_REQUEST_BODY(new Error(             "1040000", HttpStatus.BAD_REQUEST, "The request body is invalid or does not match the expected format.")),
+    PV_INVALID_FIELDS(new Error(                   "1040001", HttpStatus.BAD_REQUEST, "The request body contains invalid fields.")), // REGENERATED AT CONTROLLER, HERE ONLY FOR REFERENCE
     
     // HMAC ERRORS
     HMAC_GENERATION_FAILURE(new Error(          "1050020", HttpStatus.INTERNAL_SERVER_ERROR, "The HMAC-SHA256 signature could not be generated.")),
@@ -54,6 +54,21 @@ public enum ErrorEnum {
     // VALIDATION UTILITY ERRORS
     VALIDATION_VALUE_NULL(new Error(              "1040050", HttpStatus.BAD_REQUEST, "A value is required.")),
     VALIDATION_VALUE_BLANK(new Error(             "1040051", HttpStatus.BAD_REQUEST, "A value must not be blank.")),
+
+
+    //  // STRIPE PROVIDER ERRORS
+    // GENERIC ERRORS
+    SP_GLOBAL_EXCEPTION(new Error(                 "3050000", HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred. Please try again later.")),
+    SP_UNIMPLEMENTED_OPERATION(new Error(          "3050001", HttpStatus.INTERNAL_SERVER_ERROR, "This operation is not supported.")),
+    SP_INVALID_REQUEST_BODY(new Error(             "3040000", HttpStatus.BAD_REQUEST, "The request body is invalid or does not match the expected format.")),
+    
+    HTTP_CLIENT_ERROR(new Error(              "3050002", HttpStatus.BAD_GATEWAY, "The payment provider rejected the request.")),
+    HTTP_SERVER_ERROR(new Error(              "3050003", HttpStatus.BAD_GATEWAY, "The payment provider encountered an error.")),
+    HTTP_NO_RESPONSE(new Error(                 "3050004", HttpStatus.GATEWAY_TIMEOUT, "No response was received from the payment provider.")),
+    
+    INVALID_STRIPE_RESPONSE(new Error(          "3050005", HttpStatus.BAD_GATEWAY, "The payment provider returned an invalid response.")),
+    INVALID_WEBHOOK_SIGNATURE(new Error(        "3050006", HttpStatus.UNAUTHORIZED, "Webhook signature verification failed. The event could not be authenticated.")),
+    
 
     ;
     private final Error error;

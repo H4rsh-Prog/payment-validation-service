@@ -23,7 +23,7 @@ public class HmacAuthenticationToken extends AbstractAuthenticationToken{
 
     @Override
     public @Nullable Object getCredentials() {
-        throw ErrorEnum.UNIMPLEMENTED_OPERATION.getError();
+        throw ErrorEnum.PV_UNIMPLEMENTED_OPERATION.getError();
     }
 
 }

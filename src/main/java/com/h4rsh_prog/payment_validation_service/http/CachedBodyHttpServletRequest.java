@@ -45,7 +45,7 @@ class CachedBodyServletRequestInputStream extends ServletInputStream{
 
     @Override
     public void setReadListener(ReadListener arg0) {
-        throw ErrorEnum.UNIMPLEMENTED_OPERATION.getError();
+        throw ErrorEnum.PV_UNIMPLEMENTED_OPERATION.getError();
     }
 
     @Override

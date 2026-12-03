@@ -28,7 +28,7 @@ public class PaymentServiceImpl implements PaymentService {
         try {
             Objects.requireNonNull(request);
         } catch (NullPointerException e) {
-            throw ErrorEnum.INVALID_REQUEST_BODY.getError();
+            throw ErrorEnum.PV_INVALID_REQUEST_BODY.getError();
         }
         paymentServiceValidationHandler.validateRules(request);
         

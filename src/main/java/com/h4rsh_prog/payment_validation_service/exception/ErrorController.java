@@ -34,13 +34,13 @@ public class ErrorController {
     }
     @ExceptionHandler(exception = HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> sendInvalidRequestBodyResponse(HttpMessageNotReadableException e){
-        Error error = ErrorEnum.INVALID_REQUEST_BODY.getError();
+        Error error = ErrorEnum.PV_INVALID_REQUEST_BODY.getError();
         return generateErrorResponse(error);
     }
     @ExceptionHandler(exception = Exception.class)
     public ResponseEntity<ErrorResponse> sendDefaultErrorResponse(Exception e) {
         log.error(e.toString());
-        Error error = ErrorEnum.GLOBAL_EXCEPTION.getError();
+        Error error = ErrorEnum.PV_GLOBAL_EXCEPTION.getError();
         return generateErrorResponse(error);
     }
     record ErrorResponse(String ErrorCode, String ErrorMessage) {}
