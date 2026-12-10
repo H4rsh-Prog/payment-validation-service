@@ -65,6 +65,7 @@ public enum ErrorEnum {
     HTTP_CLIENT_ERROR(new Error(              "3050002", HttpStatus.BAD_GATEWAY, "The payment provider rejected the request.")),
     HTTP_SERVER_ERROR(new Error(              "3050003", HttpStatus.BAD_GATEWAY, "The payment provider encountered an error.")),
     HTTP_NO_RESPONSE(new Error(                 "3050004", HttpStatus.GATEWAY_TIMEOUT, "No response was received from the payment provider.")),
+    STRIPE_PROVIDER_UNAVAILABLE(new Error(     "3050007", HttpStatus.SERVICE_UNAVAILABLE, "The payment provider is currently unavailable.")),
     
     INVALID_STRIPE_RESPONSE(new Error(          "3050005", HttpStatus.BAD_GATEWAY, "The payment provider returned an invalid response.")),
     INVALID_WEBHOOK_SIGNATURE(new Error(        "3050006", HttpStatus.UNAUTHORIZED, "Webhook signature verification failed. The event could not be authenticated.")),

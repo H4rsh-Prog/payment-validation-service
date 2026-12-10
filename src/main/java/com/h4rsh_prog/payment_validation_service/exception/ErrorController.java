@@ -9,6 +9,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.HttpServerErrorException;
 
 import com.h4rsh_prog.payment_validation_service.constant.ErrorEnum;
 import com.h4rsh_prog.payment_validation_service.exception.dto.Error;
@@ -37,6 +38,13 @@ public class ErrorController {
         Error error = ErrorEnum.PV_INVALID_REQUEST_BODY.getError();
         return generateErrorResponse(error);
     }
+    // @ExceptionHandler(exception = HttpServerErrorException.class)
+    // public ResponseEntity<ErrorResponse> sendInvalidRequestBodyResponse(HttpServerErrorException e){
+    //     ErrorResponse response = e.getResponseBodyAs(ErrorResponse.class);
+    //     return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(response);
+    // }
+
+        // EXCEPTIONS THROWN BY EXTERNAL MICROSERVICES END UP AS GLOBAL EXCEPTION OF THE VALIDATION-SERVICE. NEED TO FIX
     @ExceptionHandler(exception = Exception.class)
     public ResponseEntity<ErrorResponse> sendDefaultErrorResponse(Exception e) {
         log.error(e.toString());
